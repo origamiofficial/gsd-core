@@ -42,6 +42,7 @@ Does not require prior new-project setup — auto-creates `.planning/spikes/` if
 
 <runtime_note>
 **Copilot (VS Code):** Use `vscode_askquestions` wherever this workflow calls `AskUserQuestion`.
+**Muse:** There is no structured question tool. Print each question as a plain-text numbered list, end the turn, and wait for the reply. Never pick a default and continue.
 </runtime_note>
 
 <context>

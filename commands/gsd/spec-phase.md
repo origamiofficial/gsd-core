@@ -39,6 +39,7 @@ Clarify phase requirements through structured Socratic questioning with quantita
 
 <runtime_note>
 **Copilot (VS Code):** Use `vscode_askquestions` wherever this workflow calls `AskUserQuestion`. They are equivalent.
+**Muse:** There is no structured question tool. Print each question as a plain-text numbered list, end the turn, and wait for the reply. Never pick a default and continue.
 </runtime_note>
 
 <context>

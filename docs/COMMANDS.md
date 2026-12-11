@@ -6,7 +6,7 @@
 
 ## Command Syntax
 
-- **Claude Code / Copilot / OpenCode / Kilo:** `/gsd-command-name [args]` (hyphen form)
+- **Claude Code / Copilot / OpenCode / Kilo / Muse:** `/gsd-command-name [args]` (hyphen form). On Muse the installed skill is `gsd-command-name` under `~/workspace/custom-skills/`; it is tier 2, with subagent nesting to a max depth of 2 and no hook guardrail surface (see [Install on your runtime](how-to/install-on-your-runtime.md#muse))
 - **Codex:** `$gsd-command-name [args]`
 
 Whichever runtime you're on, the installer writes the correct form into your runtime's command directory.

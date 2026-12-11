@@ -1,0 +1,95 @@
+{
+  "id": "muse",
+  "role": "runtime",
+  "version": "1.24.0",
+  "title": "Muse",
+  "description": "Muse (Meta), skills install to ~/workspace/custom-skills/gsd-*/SKILL.md (Muse custom skills, each with a skill.yaml manifest); the GSD engine bundle lives in ~/.muse/gsd-core (GSD's own bundle store, Muse has no documented config home, so ~/.muse is not a Muse read path). No hook surface: hooksSurface is none, so the secret-read, write, worktree-path, workflow, agent-isolation and prompt-injection guardrails that hard-block on Claude Code do not run on Muse and must not be relied on. Dispatch is Muse subagents (subagent.spawn) with no named-agent registry, max nesting depth 2, and AskUserQuestion as a plain-text round-trip to the parent agent. Tier-2 support.",
+  "tier": "core",
+  "requires": [],
+  "engines": {
+    "gsd": ">=1.7.0"
+  },
+  "runtime": {
+    "configHome": {
+      "kind": "dot-home",
+      "name": ".muse",
+      "env": [
+        "MUSE_CONFIG_DIR"
+      ]
+    },
+    "localConfigDir": ".muse",
+    "configFormat": "none",
+    "artifactLayout": {
+      "global": [
+        {
+          "kind": "skills",
+          "destSubpath": "custom-skills",
+          "prefix": "gsd-",
+          "nesting": "flat",
+          "recursive": false,
+          "converter": "convertClaudeCommandToMuseSkill",
+          "home": "workspace"
+        },
+        {
+          "kind": "agents",
+          "destSubpath": "agents",
+          "prefix": "gsd-",
+          "nesting": "flat",
+          "recursive": false,
+          "excludeSuffixes": [
+            ".compact.md"
+          ],
+          "converter": null
+        }
+      ],
+      "local": []
+    },
+    "triggerPrecedence": [
+      "skills",
+      "commands"
+    ],
+    "commandStyle": "slash-hyphen",
+    "hooksSurface": "none",
+    "extensionEvents": "none",
+    "sandboxTier": "none",
+    "supportTier": 2,
+    "installSurface": "profile-marker-only",
+    "writesSharedSettings": false,
+    "permissionWriter": null,
+    "extendedHookEvents": [],
+    "hostIntegration": {
+      "embeddingMode": "imperative",
+      "commandSurface": "slash-file",
+      "dispatch": {
+        "namedDispatch": false,
+        "nested": true,
+        "maxDepth": 2,
+        "background": true,
+        "backgroundDispatch": true,
+        "subagentToolkit": "full",
+        "isolation": "orchestrator-worktree",
+        "maxConcurrency": "undocumented"
+      },
+      "modelMode": "active",
+      "hookBus": "none",
+      "stateIO": "filesystem",
+      "transport": "undocumented",
+      "runtime": "undocumented",
+      "effortSurface": "none"
+    },
+    "hostBehaviors": {
+      "contentRewriteProfile": "slash-lookahead-tilde-restore",
+      "localInstallDeferred": true,
+      "reapplyCommand": "/gsd-update --reapply",
+      "unsupportedFeatures": [
+        "gsd-ultraplan-phase",
+        "gsd-mempalace-capture",
+        "gsd-mempalace-recall",
+        "gsd-review",
+        "gsd-surface",
+        "gsd-update"
+      ],
+      "writeSkillYamlManifest": true
+    }
+  }
+}
