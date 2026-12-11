@@ -4415,9 +4415,9 @@ describe('ADR-857 phase 5e: VALID_CONVERTER_NAMES closed enum', () => {
   // count grows from 11 to 14; the 16 command/skill/workflow converters are
   // unchanged. #5547 adds convertClaudeCommandToPiSkill (pi's skills kind), so
   // the command/skill/workflow count grows from 16 to 17.
-  test('VALID_CONVERTER_NAMES has exactly 32 entries (17 command/skill/workflow + 15 agent converters)', () => {
+  test('VALID_CONVERTER_NAMES has exactly 33 entries (18 command/skill/workflow + 15 agent converters)', () => {
     assert.ok(VALID_CONVERTER_NAMES instanceof Set, 'VALID_CONVERTER_NAMES must be a Set');
-    assert.strictEqual(VALID_CONVERTER_NAMES.size, 32, 'VALID_CONVERTER_NAMES must have exactly 32 entries, got: ' + VALID_CONVERTER_NAMES.size);
+    assert.strictEqual(VALID_CONVERTER_NAMES.size, 33, 'VALID_CONVERTER_NAMES must have exactly 33 entries, got: ' + VALID_CONVERTER_NAMES.size);
   });
 
   test('VALID_CONVERTER_NAMES contains all expected converter names', () => {
@@ -4436,6 +4436,7 @@ describe('ADR-857 phase 5e: VALID_CONVERTER_NAMES closed enum', () => {
       'convertClaudeCommandToKimiSkill',
       'convertClaudeCommandToOpencodeSkill',
       'convertClaudeCommandToPiSkill',
+      'convertClaudeCommandToMuseSkill',
       'convertClaudeCommandToTraeSkill',
       'convertClaudeCommandToWindsurfSkill',
       'convertClaudeCommandToWindsurfWorkflow',

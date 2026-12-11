@@ -988,6 +988,105 @@ function convertClaudeCommandToPiSkill(content, skillName, _runtime = null, cmdN
 }
 
 /**
+ * The Muse dispatch contract every installed Muse skill carries.
+ *
+ * Muse has no named-agent registry and no `Agent` tool: subagents are spawned
+ * with `subagent.spawn`, whose brief is free text. A workflow `Agent(...)`
+ * call maps to a spawn whose brief inlines the named role's agent file
+ * (`agents/gsd-<name>.md` from the install, read with the read tool) followed
+ * by the task text. Muse subagents nest to a max depth of 2, so a step that
+ * needs a third level cannot run. Where a spawn returns no completion signal,
+ * verify through the filesystem and git state (SUMMARY.md, matching commits)
+ * instead of waiting indefinitely. Where a spawn fails outright, run the step
+ * inline in this session and say so, except for executor steps that require
+ * worktree isolation: those stop and report the gap instead of running inline.
+ * Muse has no structured question tool: every `AskUserQuestion` call becomes a
+ * plain-text numbered list, printed to the user, then the turn ends and waits
+ * for the reply. Never pick a default and continue.
+ */
+const MUSE_DISPATCH_CONTRACT =
+  '**Muse dispatch.** Muse spawns subagents with `subagent.spawn` (free-text brief, ' +
+  'no named-agent registry). Where a workflow step dispatches a named `gsd-*` role, ' +
+  'read that role file (`agents/gsd-<name>.md` under the install) with your read tool, ' +
+  'then spawn a subagent whose brief is the role file content followed by the full task ' +
+  'text. A workflow that still writes the step as an `Agent(...)` call means the same: its ' +
+  '`subagent_type` is the role and its `prompt` is the task. Muse subagents nest to a max ' +
+  'depth of 2: a spawned subagent may spawn one more level, never a third, so a step that ' +
+  'needs deeper nesting cannot run on Muse; stop that step and surface the limit. If a ' +
+  'spawn returns no completion signal, verify through the filesystem and git state ' +
+  '(SUMMARY.md exists, matching commits landed) and continue on that evidence; never block ' +
+  'indefinitely waiting for a signal. If a spawn fails, run the step inline in this session ' +
+  'and say it ran inline, except for executor steps that require worktree isolation: stop ' +
+  'those and report the gap instead of running them inline. Muse has no structured ' +
+  'question tool: every `AskUserQuestion` call becomes a plain-text numbered list printed ' +
+  'to the user, then end the turn and wait for the reply. Never pick a default and continue.';
+
+/**
+ * Muse skills that cannot run on Muse at all, by installed skill name, with the reason the skill
+ * prints instead of starting its workflow. Each reason names a capability Muse does not have:
+ * cloud-only execution, an external MCP daemon, a cross-CLI reviewer lane, a Claude-only
+ * state file, or an npm self-update that belongs to the installer.
+ */
+const MUSE_UNSUPPORTED_SKILLS: Readonly<Record<string, string>> = Object.freeze({
+  'gsd-ultraplan-phase': 'it runs only on Claude Code cloud, which Muse has no access to',
+  'gsd-mempalace-capture': 'it needs the external MemPalace MCP daemon, which Muse does not run',
+  'gsd-mempalace-recall': 'it needs the external MemPalace MCP daemon, which Muse does not run',
+  'gsd-review': 'its purpose is invoking other AI CLIs as independent reviewers, and Muse has no reviewer lane',
+  'gsd-surface': 'it manages ~/.claude/.gsd-surface.json, a Claude-only state file',
+  'gsd-update': 'self-update is an installer concern; re-run the installer instead',
+});
+
+/**
+ * Muse does not expand `@path` includes inside a skill body, so the workflow files a command lists under
+ * `<execution_context>` are never loaded unless the agent reads them. Muse file tools accept a leading
+ * `@` and expand `~`, so the listed path works as given.
+ */
+const MUSE_INCLUDE_NOTE =
+  '**Muse includes.** Muse does not expand `@path` references in a skill. Before doing anything else, ' +
+  'read every file listed under `<execution_context>` below with your read tool (the leading `@` ' +
+  'is accepted), then follow the workflow they define.';
+
+/** Muse skill descriptions are capped like Pi skills: 1024 UTF-16 code units. */
+const MUSE_SKILL_DESCRIPTION_MAX = 1024;
+
+/**
+ * Convert a Claude command-markdown source into a Muse Agent Skill.
+ *
+ * Muse loads `<skills-root>/<name>/SKILL.md` (standard Agent Skills format: frontmatter
+ * `name`/`description` plus body) from `~/workspace/custom-skills/`, and a `skill.yaml`
+ * manifest with the same name and description sits beside it (Muse custom-skill format).
+ * The output differs from the Pi converter in three ways: the invocation hint names Muse,
+ * the body opens with {@link MUSE_DISPATCH_CONTRACT}, and the six skills in
+ * {@link MUSE_UNSUPPORTED_SKILLS} become stop-and-tell stubs instead of workflows.
+ *
+ * Registered as `convertClaudeCommandToMuseSkill` in capabilities/muse/capability.json
+ * `artifactLayout` `converter` field.
+ */
+function convertClaudeCommandToMuseSkill(content, skillName, _runtime = null, cmdNames = null) {
+  const { frontmatter, body } = extractFrontmatterAndBody(content);
+  const museSkillName = normalizeSkillName(skillName);
+  const names = cmdNames || readGsdCommandNames();
+  const rawDescription = frontmatter
+    ? extractFrontmatterField(frontmatter, 'description') || `Run GSD workflow ${museSkillName}.`
+    : `Run GSD workflow ${museSkillName}.`;
+  const description = convertGsdCommandReferencesToSkillInvocations(rawDescription, names);
+  const normalizedBody = replaceArgumentsPlaceholderOutsideFences(
+    convertGsdCommandReferencesToSkillInvocations(frontmatter ? body : content, names),
+  ).replace(/\bAskUserQuestion\b/g, 'a plain-text numbered question (print the options, end the turn, and wait for the reply)');
+
+  const cappedDescription = capCodeUnits(toSingleLine(description), MUSE_SKILL_DESCRIPTION_MAX, 'head');
+  const unsupportedReason = Object.prototype.hasOwnProperty.call(MUSE_UNSUPPORTED_SKILLS, museSkillName)
+    ? MUSE_UNSUPPORTED_SKILLS[museSkillName]
+    : null;
+  if (unsupportedReason !== null) {
+    return `---\nname: ${museSkillName}\ndescription: ${yamlQuote(cappedDescription)}\n---\n` +
+      `**Unsupported on Muse.** \`${museSkillName}\` is unsupported on Muse: ${unsupportedReason}. ` +
+      'Tell the user this and stop. Do not start the workflow and do not perform its steps inline.\n';
+  }
+  return `---\nname: ${museSkillName}\ndescription: ${yamlQuote(cappedDescription)}\n---\nInvoke this Muse skill with \`${museSkillName}\`.\n\n${MUSE_DISPATCH_CONTRACT}\n\n${MUSE_INCLUDE_NOTE}\n\n${normalizedBody}`;
+}
+
+/**
  * Claude command bodies carry a `$ARGUMENTS` placeholder that Claude substitutes
  * with the user's text. Pi never substitutes it in a skill — it appends the
  * arguments after the skill body — so a literal `$ARGUMENTS` would reach the
@@ -4815,6 +4914,8 @@ export = {
   convertClaudeCommandToKimiSkill,
   convertClaudeCommandToKimiCodeSkill,
   convertClaudeCommandToPiSkill,
+  convertClaudeCommandToMuseSkill,
+  MUSE_UNSUPPORTED_SKILLS,
   PI_UNSUPPORTED_SKILLS,
   PI_LOOP_SKILLS,
   buildPiLoopSkillBody,

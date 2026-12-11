@@ -73,6 +73,17 @@ export const CODEX_SESSION_ENV_SIGNALS: readonly string[] = Object.freeze([
 // the CURRENT session, which is a much stronger signal.
 export const CODEX_CONFIG_HOME_ENV = 'CODEX_HOME';
 
+// Muse has no documented session env var and no documented config home, so
+// host detection must not invent one. The only Muse signal is an explicitly
+// exported MUSE_CONFIG_DIR whose directory carries the GSD bundle marker
+// (`gsd-core/VERSION`). The default bundle home (`~/.muse`) is deliberately
+// NOT probed: it exists on any machine where GSD was installed for Muse, so
+// probing it would misreport a Claude or Codex session on that machine as
+// muse. A Muse session without MUSE_CONFIG_DIR is identified by GSD_RUNTIME
+// or the `runtime: "muse"` default the installer stamps instead.
+export const MUSE_CONFIG_HOME_ENV = 'MUSE_CONFIG_DIR';
+export const MUSE_BUNDLE_MARKER = 'gsd-core/VERSION';
+
 // The degraded no-detection result. Also the fallback returned when ANY step
 // of detection throws (see the module's stated no-throw premise below).
 const NO_DETECTION: HostRuntimeDetection = { runtime: null, source: 'none', signal: null };
@@ -108,6 +119,19 @@ export function detectHostRuntime(deps?: DetectionDeps): HostRuntimeDetection {
       } catch {
         // Swallow probe failures (EACCES etc.) and fall through to no-detection.
       }
+    }
+
+    // Muse: only an exported MUSE_CONFIG_DIR carrying the GSD bundle marker.
+    // The default ~/.muse bundle home is not probed (see above).
+    try {
+      const museHome = env[MUSE_CONFIG_HOME_ENV];
+      if (typeof museHome === 'string' && museHome.trim() !== '') {
+        if (fileExists(path.join(museHome, MUSE_BUNDLE_MARKER))) {
+          return { runtime: 'muse', source: 'config-home', signal: MUSE_CONFIG_HOME_ENV };
+        }
+      }
+    } catch {
+      // Swallow probe failures and fall through to no-detection.
     }
 
     return NO_DETECTION;
