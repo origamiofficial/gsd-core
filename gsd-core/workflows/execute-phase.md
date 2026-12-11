@@ -25,6 +25,7 @@ Orchestrator coordinates, not executes. Each subagent loads the full execute-pla
   instead of spawning parallel agents. Only attempt parallel spawning if the user
   explicitly requests it — and in that case, rely on the spot-check fallback in step 3
   to detect completion.
+- **Muse:** Spawn executors with `subagent.spawn`, inlining the `gsd-executor` role file into the brief. Muse subagents nest to a max depth of 2 and there is no hook guardrail surface, so verify completion through SUMMARY.md and matching commits. If a spawn fails, stop and report the gap for worktree-isolated steps instead of running them inline.
 - **Codex:** native subagent sessions can end abnormally (`turn_aborted`) after the plan
   work is already committed. Completion is decided by the step-4 artifact reconciliation
   (SUMMARY + matching recent commits), not by the session's terminal state (#4217).
