@@ -873,6 +873,7 @@ const VALID_CONVERTER_NAMES = new Set([
   'convertClaudeCommandToKimiCodeSkill',
   'convertClaudeCommandToOpencodeSkill',
   'convertClaudeCommandToPiSkill',
+  'convertClaudeCommandToMuseSkill',
   'convertClaudeCommandToTraeSkill',
   'convertClaudeCommandToWindsurfSkill',
   'convertClaudeCommandToWindsurfWorkflow',
@@ -2045,6 +2046,7 @@ const KNOWN_HOST_BEHAVIORS = new Set([
   'unsupportedFeatures',
   'verificationStyle',
   'writeCategoryDescription',
+  'writeSkillYamlManifest',
 ]);
 
 /**

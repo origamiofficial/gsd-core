@@ -16,7 +16,7 @@ In the tables, **Documented in** is the first documenting section, **Type** is t
 | [Agents](#agents) | 36 | 36 | 36 | 0 | 0 |
 | [Hooks](#hooks) | 32 | 32 | 32 | 0 | 0 |
 | [Templates](#templates) | 39 | 39 | 39 | 0 | 0 |
-| [Installer flags](#installer-flags) | 37 | 37 | 37 | 0 | 0 |
+| [Installer flags](#installer-flags) | 38 | 38 | 38 | 0 | 0 |
 
 ## Slash commands
 
@@ -512,6 +512,7 @@ In the tables, **Documented in** is the first documenting section, **Type** is t
 | `--kimi-code` | [reference/installer-flags.md#runtime-selection](installer-flags.md#runtime-selection) | Reference | n/a | — |
 | `--local` | [reference/installer-flags.md#location](installer-flags.md#location) | Reference | n/a | — |
 | `--minimal` | [reference/installer-flags.md#skill-profile](installer-flags.md#skill-profile) | Reference | n/a | — |
+| `--muse` | [reference/installer-flags.md#runtime-selection](installer-flags.md#runtime-selection) | Reference | n/a | — |
 | `--no-legacy-cleanup` | [reference/installer-flags.md#behavior-flags](installer-flags.md#behavior-flags) | Reference | n/a | — |
 | `--opencode` | [reference/installer-flags.md#runtime-selection](installer-flags.md#runtime-selection) | Reference | n/a | — |
 | `--pi` | [reference/installer-flags.md#runtime-selection](installer-flags.md#runtime-selection) | Reference | n/a | — |

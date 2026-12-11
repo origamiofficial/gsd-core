@@ -539,6 +539,20 @@ pi has no shared-settings hook surface (`hooksSurface: none`) and GSD writes no 
 
 ---
 
+### Muse
+
+```bash
+npx @opengsd/gsd-core@latest --muse --global
+```
+
+Muse is Meta's personal AI agent. It is a tier 2 GSD runtime. Skills install to `~/workspace/custom-skills/gsd-<name>/SKILL.md` (Muse custom skills, each with a `skill.yaml` manifest beside it), and the GSD engine bundle lives in `~/.muse/gsd-core`. That bundle path is GSD's own store, set with `MUSE_CONFIG_DIR` if needed. Muse has no documented config home, so `~/.muse` is not a path Muse itself reads.
+
+Dispatch uses Muse subagents (`subagent.spawn`) with the named `gsd-*` role file inlined into the brief, because Muse has no named-agent registry. Muse subagents nest to a max depth of 2, so a step that needs a third level stops and reports the limit. There is no structured question tool, so questions print as a plain-text numbered list and the turn waits for the reply.
+
+Muse has no hook surface (`hooksSurface: none`). The secret-read, write, worktree-path, workflow, agent-isolation and prompt-injection guardrails that hard-block on Claude Code do not run on Muse and must not be relied on. Six skills are unsupported on Muse and stop with an explanation instead of running: `gsd-ultraplan-phase`, `gsd-mempalace-capture`, `gsd-mempalace-recall`, `gsd-review`, `gsd-surface`, and `gsd-update` (re-run the installer to update).
+
+---
+
 ## Local vs global install
 
 All examples above use `--global`, which installs GSD once for your user account. To scope an install to a single project, replace `--global` with `--local`:

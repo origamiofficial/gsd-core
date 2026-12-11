@@ -16,7 +16,7 @@
 > **This is the one guaranteed path.** You will build a tiny app, run **every**
 > command in the core loop exactly once, and — the part most tutorials skip —
 > understand *why* each step exists. This tutorial uses **Claude Code**; GSD
-> works in 18 runtimes — see [Install on your runtime](../how-to/install-on-your-runtime.md)
+> works in 19 runtimes — see [Install on your runtime](../how-to/install-on-your-runtime.md)
 > for the flag and command syntax for yours.
 
 ---
